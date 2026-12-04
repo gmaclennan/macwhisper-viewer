@@ -1,0 +1,4 @@
+node_modules/
+dist/
+*.whisper
+.DS_Store

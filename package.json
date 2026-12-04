@@ -1,0 +1,19 @@
+{
+  "name": "macwhisper-viewer",
+  "version": "1.0.0",
+  "description": "Browser viewer for MacWhisper .whisper transcripts",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@gmaclennan/zip-reader": "^2.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  },
+  "private": true,
+  "type": "module"
+}
