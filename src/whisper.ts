@@ -11,7 +11,7 @@
 import { ZipReader, type ZipEntry } from "@gmaclennan/zip-reader";
 import { BlobSource } from "@gmaclennan/zip-reader/blob-source";
 
-export interface Word {
+interface Word {
   /** Start time in ms */
   start: number;
   text: string;
@@ -19,7 +19,7 @@ export interface Word {
   space: boolean;
 }
 
-export interface Paragraph {
+interface Paragraph {
   /** Index into Transcript.speakers, or -1 for none */
   speaker: number;
   start: number;

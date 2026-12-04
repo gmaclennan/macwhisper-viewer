@@ -1,19 +1,68 @@
 {
-  "name": "macwhisper-viewer",
-  "version": "1.0.0",
-  "description": "Browser viewer for MacWhisper .whisper transcripts",
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "@gmaclennan/zip-reader": "^2.1.0"
-  },
-  "devDependencies": {
-    "typescript": "^7.0.2",
-    "vite": "^8.4.1"
-  },
-  "private": true,
-  "type": "module"
+	"name": "macwhisper-viewer",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Browser viewer for MacWhisper .whisper transcripts",
+	"type": "module",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/gmaclennan/macwhisper-viewer.git"
+	},
+	"homepage": "https://gmaclennan.github.io/macwhisper-viewer/",
+	"bugs": {
+		"url": "https://github.com/gmaclennan/macwhisper-viewer/issues"
+	},
+	"author": "Gregor MacLennan",
+	"scripts": {
+		"dev": "vite",
+		"build": "tsc && vite build",
+		"preview": "vite preview",
+		"prepare": "husky",
+		"format": "prettier --write .",
+		"test": "run-s test:types test:format test:unused test:unit",
+		"test:types": "tsc",
+		"test:format": "prettier --check .",
+		"test:unused": "knip",
+		"test:unit": "vitest run"
+	},
+	"dependencies": {
+		"@gmaclennan/zip-reader": "^2.1.0"
+	},
+	"devDependencies": {
+		"@trivago/prettier-plugin-sort-imports": "^6.0.3",
+		"fflate": "^0.8.3",
+		"husky": "^9.1.7",
+		"knip": "^6.51.1",
+		"lint-staged": "^17.6.3",
+		"npm-run-all2": "^9.1.0",
+		"prettier": "^3.10.2",
+		"typescript": "^7.0.2",
+		"vite": "^8.4.1",
+		"vitest": "^5.1.2"
+	},
+	"prettier": {
+		"semi": false,
+		"singleQuote": true,
+		"useTabs": true,
+		"importOrder": [
+			"^node:",
+			"<THIRD_PARTY_MODULES>",
+			"^[./]"
+		],
+		"importOrderSeparation": true,
+		"plugins": [
+			"@trivago/prettier-plugin-sort-imports"
+		],
+		"overrides": [
+			{
+				"files": "*.md",
+				"options": {
+					"useTabs": false
+				}
+			}
+		]
+	},
+	"lint-staged": {
+		"*": "prettier --write --ignore-unknown"
+	}
 }
