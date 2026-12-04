@@ -1,27 +1,35 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>Transcript viewer</title>
-</head>
-<body>
-  <section id="landing">
-    <div class="drop">
-      <h1>Transcript viewer</h1>
-      <p>Open a MacWhisper <code>.whisper</code> file to listen to the recording with the transcript highlighted as it plays.</p>
-      <label class="button">
-        Choose a .whisper file
-        <input type="file" id="picker" accept=".whisper" hidden>
-      </label>
-      <p class="hint">or drop it anywhere on this page</p>
-      <p id="status" class="status" role="status"></p>
-      <p class="privacy">The file is opened in your browser and never leaves your computer. Nothing is uploaded.</p>
-    </div>
-  </section>
-  <div id="app" hidden></div>
-  <div id="drop-overlay" hidden><div>Drop the .whisper file to open it</div></div>
-  <script type="module" src="/src/main.ts"></script>
-</body>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>Transcript viewer</title>
+	</head>
+	<body>
+		<section id="landing">
+			<div class="drop">
+				<h1>Transcript viewer</h1>
+				<p>
+					Open a MacWhisper <code>.whisper</code> file to listen to the
+					recording with the transcript highlighted as it plays.
+				</p>
+				<label class="button">
+					Choose a .whisper file
+					<input type="file" id="picker" accept=".whisper" hidden />
+				</label>
+				<p class="hint">or drop it anywhere on this page</p>
+				<p id="status" class="status" role="status"></p>
+				<p class="privacy">
+					The file is opened in your browser and never leaves your computer.
+					Nothing is uploaded.
+				</p>
+			</div>
+		</section>
+		<div id="app" hidden></div>
+		<div id="drop-overlay" hidden>
+			<div>Drop the .whisper file to open it</div>
+		</div>
+		<script type="module" src="/src/main.ts"></script>
+	</body>
 </html>

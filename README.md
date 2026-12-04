@@ -24,6 +24,7 @@ Segments are sorted by start time and grouped into paragraphs per speaker. Segme
 ```sh
 npm install
 npm run dev      # local dev server
+npm test         # types, formatting, unused code (knip), unit tests
 npm run build    # production build in dist/
 npm run preview  # serve the production build
 ```
