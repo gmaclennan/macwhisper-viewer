@@ -83,7 +83,14 @@ export function mountPlayer(root: HTMLElement, t: Transcript): () => void {
 			if (!ac.signal.aborted) mediaError.hidden = false
 		}
 	}
-	media.addEventListener('error', () => void useCopy(), { signal: ac.signal })
+	media.addEventListener(
+		'error',
+		() => {
+			if (triedCopy) mediaError.hidden = false
+			else void useCopy()
+		},
+		{ signal: ac.signal },
+	)
 	const stallTimer = window.setTimeout(() => {
 		if (media.readyState === 0) void useCopy()
 	}, 10_000)
