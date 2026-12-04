@@ -9,18 +9,22 @@ const status = document.getElementById('status')!
 const overlay = document.getElementById('drop-overlay')!
 
 let destroy: (() => void) | undefined
+let opening = 0
 
 async function open(file: File) {
+	const id = ++opening
 	status.textContent = `Opening ${file.name}…`
 	status.className = 'status'
 	try {
 		const transcript = await openWhisperFile(file)
+		if (id !== opening) return
 		destroy?.()
 		landing.hidden = true
 		app.hidden = false
 		destroy = mountPlayer(app, transcript)
 		status.textContent = ''
 	} catch (err) {
+		if (id !== opening) return
 		if (!(err instanceof WhisperFileError)) console.error(err)
 		showLanding()
 		status.textContent =

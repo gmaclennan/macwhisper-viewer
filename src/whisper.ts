@@ -58,6 +58,7 @@ const MIME: Record<string, string> = {
 	ogg: 'audio/ogg',
 	opus: 'audio/ogg',
 	webm: 'video/webm',
+	mkv: 'video/x-matroska',
 }
 const VIDEO_EXTENSIONS = new Set(['mp4', 'm4v', 'mov', 'webm', 'mkv'])
 
@@ -90,9 +91,12 @@ export async function openWhisperFile(
 	if (metaEntry.uncompressedSize > MAX_METADATA_BYTES)
 		throw new WhisperFileError('The transcript data is too large to open.')
 
-	const meta = JSON.parse(
-		await new Response(metaEntry.readable()).text(),
-	) as WhisperMetadata
+	let meta: WhisperMetadata
+	try {
+		meta = JSON.parse(await new Response(metaEntry.readable()).text())
+	} catch {
+		throw new WhisperFileError('The transcript data in this file is damaged.')
+	}
 	const ext = (meta.originalMediaExtension || 'm4a').toLowerCase()
 	const type = MIME[ext] ?? 'application/octet-stream'
 	const media = await entryAsBlob(file, mediaEntry, type)

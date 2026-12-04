@@ -80,6 +80,7 @@ export function mountPlayer(root: HTMLElement, t: Transcript): () => void {
 			if (at) media.currentTime = at
 		} catch (err) {
 			console.error("Couldn't read the audio", err)
+			if (!ac.signal.aborted) mediaError.hidden = false
 		}
 	}
 	media.addEventListener('error', () => void useCopy(), { signal: ac.signal })
@@ -94,12 +95,13 @@ export function mountPlayer(root: HTMLElement, t: Transcript): () => void {
 			el('option', { value: v, selected: v === '1' }, v + '×'),
 		),
 	)
-	const back = el('button', { title: 'Back 10 s (←)', type: 'button' }, '−10s')
-	const fwd = el(
-		'button',
-		{ title: 'Forward 10 s (→)', type: 'button' },
-		'+10s',
+	const mediaError = el(
+		'p',
+		{ className: 'status error', hidden: true },
+		"Couldn't play the recording in this file.",
 	)
+	const back = el('button', { title: 'Back 10 s', type: 'button' }, '−10s')
+	const fwd = el('button', { title: 'Forward 10 s', type: 'button' }, '+10s')
 	const q = el('input', { type: 'search', placeholder: 'Search transcript…' })
 	const prev = el(
 		'button',
@@ -154,6 +156,7 @@ export function mountPlayer(root: HTMLElement, t: Transcript): () => void {
 				openAnother,
 			),
 			el('div', { className: 'bar' }, media, back, fwd, rate),
+			mediaError,
 			el('div', { className: 'bar' }, q, prev, next, count),
 			legend,
 		),
@@ -308,7 +311,9 @@ export function mountPlayer(root: HTMLElement, t: Transcript): () => void {
 	on(rate, 'change', () => (media.playbackRate = +rate.value))
 	on(window, 'keydown', (e: KeyboardEvent) => {
 		if (
-			(e.target as HTMLElement).matches?.('input,select,textarea,button') ||
+			(e.target as HTMLElement).matches?.(
+				'input,select,textarea,button,audio,video',
+			) ||
 			e.metaKey ||
 			e.ctrlKey ||
 			e.altKey
@@ -360,8 +365,7 @@ export function mountPlayer(root: HTMLElement, t: Transcript): () => void {
 	const go = (d: number) => {
 		if (!hits.length) return
 		hi = (hi + d + hits.length) % hits.length
-		follow = false
-		if (!media.paused) followBtn.style.display = 'block'
+		setFollow(false)
 		wEl[hits[hi]].scrollIntoView({ block: 'center', behavior: 'smooth' })
 		count.textContent = `${hi + 1} / ${hits.length}`
 	}
