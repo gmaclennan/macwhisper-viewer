@@ -3,6 +3,7 @@
 // A .whisper file is a ZIP archive containing:
 //   metadata.json   transcript segments (times in ms), word timings, speakers
 //   originalAudio   the original media file (extension in metadata.originalMediaExtension)
+//   <videoMediaFilename>.<videoMediaExtension>   the video, when the recording has one
 //   version
 //
 // Everything happens in the browser: the archive is read with random access from
@@ -74,19 +75,12 @@ export async function openWhisperFile(
 		)
 	}
 
-	let metaEntry: ZipEntry | undefined
-	let mediaEntry: ZipEntry | undefined
-	for await (const entry of zip) {
-		if (entry.name === 'metadata.json') metaEntry = entry
-		else if (entry.name === 'originalAudio') mediaEntry = entry
-	}
+	const entries = new Map<string, ZipEntry>()
+	for await (const entry of zip) entries.set(entry.name, entry)
+	const metaEntry = entries.get('metadata.json')
 	if (!metaEntry)
 		throw new WhisperFileError(
 			"This archive has no metadata.json, so it isn't a .whisper file.",
-		)
-	if (!mediaEntry)
-		throw new WhisperFileError(
-			"This .whisper file doesn't contain the original audio.",
 		)
 	if (metaEntry.uncompressedSize > MAX_METADATA_BYTES)
 		throw new WhisperFileError('The transcript data is too large to open.')
@@ -97,9 +91,27 @@ export async function openWhisperFile(
 	} catch {
 		throw new WhisperFileError('The transcript data in this file is damaged.')
 	}
-	const ext = (meta.originalMediaExtension || 'm4a').toLowerCase()
-	const type = MIME[ext] ?? 'application/octet-stream'
-	const media = await entryAsBlob(file, mediaEntry, type)
+	const videoEntry =
+		meta.videoMediaFilename && meta.videoMediaExtension
+			? entries.get(`${meta.videoMediaFilename}.${meta.videoMediaExtension}`)
+			: undefined
+	const mediaEntry = videoEntry ?? entries.get('originalAudio')
+	if (!mediaEntry)
+		throw new WhisperFileError(
+			"This .whisper file doesn't contain the original audio.",
+		)
+	const ext = (
+		(videoEntry ? meta.videoMediaExtension : meta.originalMediaExtension) ||
+		'm4a'
+	).toLowerCase()
+	let type = MIME[ext] ?? 'application/octet-stream'
+	let media = await entryAsBlob(file, mediaEntry, type)
+	// MacWhisper labels originalAudio "mp4" even when it holds only audio
+	const isVideo = VIDEO_EXTENSIONS.has(ext) && !(await isAudioOnlyMp4(media))
+	if (VIDEO_EXTENSIONS.has(ext) && !isVideo) {
+		type = 'audio/mp4'
+		media = media.slice(0, media.size, type)
+	}
 	const copyMedia = async () =>
 		new Blob([await new Response(mediaEntry.readable()).arrayBuffer()], {
 			type,
@@ -116,7 +128,7 @@ export async function openWhisperFile(
 		paragraphs,
 		media,
 		copyMedia,
-		isVideo: VIDEO_EXTENSIONS.has(ext),
+		isVideo,
 	}
 }
 
@@ -161,8 +173,17 @@ async function entryDataOffset(
 	)
 }
 
+async function isAudioOnlyMp4(media: Blob): Promise<boolean> {
+	const head = new TextDecoder('latin1').decode(
+		await media.slice(4, 12).arrayBuffer(),
+	)
+	return /^ftypM4[ABP] $/.test(head)
+}
+
 interface WhisperMetadata {
 	originalMediaExtension?: string
+	videoMediaFilename?: string
+	videoMediaExtension?: string
 	originalMediaFilename?: string
 	modelQualityID?: string
 	speakers?: { id: string; name?: string }[]
