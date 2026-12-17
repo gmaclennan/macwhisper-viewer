@@ -40,13 +40,24 @@ async function zip(
 
 function whisperFile(
 	meta: Record<string, unknown>,
-	{ name, storeAudio = true }: { name?: string; storeAudio?: boolean } = {},
+	{
+		name,
+		storeAudio = true,
+		audioData = audio,
+		extraEntries = [],
+	}: {
+		name?: string
+		storeAudio?: boolean
+		audioData?: Uint8Array<ArrayBuffer>
+		extraEntries?: { name: string; data: Uint8Array<ArrayBuffer> }[]
+	} = {},
 ) {
 	return zip(
 		[
 			{ name: 'version', data: '1' },
 			{ name: 'metadata.json', data: JSON.stringify(meta) },
-			{ name: 'originalAudio', data: audio, store: storeAudio },
+			{ name: 'originalAudio', data: audioData, store: storeAudio },
+			...extraEntries.map((e) => ({ ...e, store: true })),
 		],
 		name,
 	)
@@ -98,6 +109,54 @@ describe('media', () => {
 			expect(t.isVideo).toBe(true)
 			expect(t.media.type).toMatch(/^video\//)
 		}
+	})
+})
+
+describe('video', () => {
+	const video = new Uint8Array(2048).map((_, i) => (i * 7) % 256)
+
+	test('plays the separate video entry when there is one', async () => {
+		const t = await openWhisperFile(
+			await whisperFile(
+				{
+					originalMediaExtension: 'mp4',
+					videoMediaFilename: 'ABC_transcription',
+					videoMediaExtension: 'mp4',
+					transcripts: [],
+				},
+				{ extraEntries: [{ name: 'ABC_transcription.mp4', data: video }] },
+			),
+		)
+		expect(t.isVideo).toBe(true)
+		expect(t.media.type).toBe('video/mp4')
+		expect(await bytes(t.media)).toEqual(video)
+		expect(await bytes(await t.copyMedia())).toEqual(video)
+	})
+
+	test('falls back to originalAudio when the video entry is missing', async () => {
+		const t = await openWhisperFile(
+			await whisperFile({
+				videoMediaFilename: 'missing',
+				videoMediaExtension: 'mp4',
+				transcripts: [],
+			}),
+		)
+		expect(await bytes(t.media)).toEqual(audio)
+	})
+
+	test('an audio-only MP4 labelled mp4 plays as audio', async () => {
+		const m4a = new Uint8Array(64)
+		m4a.set(new TextEncoder().encode('ftypM4A '), 4)
+		const t = await openWhisperFile(
+			await whisperFile(
+				{ originalMediaExtension: 'mp4', transcripts: [] },
+				{ audioData: m4a },
+			),
+		)
+		expect(t.isVideo).toBe(false)
+		expect(t.media.type).toBe('audio/mp4')
+		expect((await t.copyMedia()).type).toBe('audio/mp4')
+		expect(await bytes(t.media)).toEqual(m4a)
 	})
 })
 
